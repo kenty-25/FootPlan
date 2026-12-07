@@ -9,6 +9,7 @@ import {
 import {
   planFormSchema,
   type PlanDraft,
+  type PlanFormOutput,
   type PlanFormValues,
 } from '../types';
 
@@ -38,7 +39,7 @@ function PlanEditor({ plan, error, isNew, onCancel, onSave }: PlanEditorProps) {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<PlanFormValues>({
+  } = useForm<PlanFormValues, unknown, PlanFormOutput>({
     resolver: zodResolver(planFormSchema),
     defaultValues: toPlanFormValues(plan),
     mode: 'onSubmit',
@@ -56,6 +57,7 @@ function PlanEditor({ plan, error, isNew, onCancel, onSave }: PlanEditorProps) {
     onSave({
       ...plan,
       ...values,
+      participantCount: values.participantCount ?? null,
       updatedAt: new Date().toISOString(),
     });
   });
@@ -228,6 +230,72 @@ function PlanEditor({ plan, error, isNew, onCancel, onSave }: PlanEditorProps) {
         </section>
 
         <section className="rounded-2xl border border-[#e0e7dc] bg-white p-5 sm:p-7">
+          <div>
+            <h2 className="text-xl font-semibold">当日の状況</h2>
+            <p className="mt-1 text-sm text-[#71877d]">
+              後から振り返れるよう、参加人数や天候も記録します。
+            </p>
+          </div>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className="mb-2 block text-sm font-medium" htmlFor="plan-participant-breakdown">
+                学年別人数
+              </label>
+              <input
+                className="min-h-12 w-full rounded-xl border border-[#d6dfd4] px-4 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                id="plan-participant-breakdown"
+                placeholder="例：U-10 12名、U-12 14名"
+                {...register('participantBreakdown')}
+              />
+              <FieldError message={errors.participantBreakdown?.message} />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium" htmlFor="plan-weather">
+                天候
+              </label>
+              <input
+                className="min-h-12 w-full rounded-xl border border-[#d6dfd4] px-4 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                id="plan-weather"
+                placeholder="例：晴れ、くもり"
+                {...register('weather')}
+              />
+              <FieldError message={errors.weather?.message} />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium" htmlFor="plan-temperature">
+                気温（℃）
+              </label>
+              <input
+                aria-invalid={Boolean(errors.temperatureC)}
+                className="min-h-12 w-full rounded-xl border border-[#d6dfd4] px-4 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                id="plan-temperature"
+                max="60"
+                min="-50"
+                step="0.1"
+                type="number"
+                {...register('temperatureC', {
+                  setValueAs: (value: string) =>
+                    value === '' ? null : Number(value),
+                })}
+              />
+              <FieldError message={errors.temperatureC?.message} />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium" htmlFor="plan-wind">
+                風・風向
+              </label>
+              <input
+                className="min-h-12 w-full rounded-xl border border-[#d6dfd4] px-4 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                id="plan-wind"
+                placeholder="例：弱い北風"
+                {...register('wind')}
+              />
+              <FieldError message={errors.wind?.message} />
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#e0e7dc] bg-white p-5 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-xl font-semibold">練習セッション</h2>
@@ -312,6 +380,145 @@ function PlanEditor({ plan, error, isNew, onCancel, onSave }: PlanEditorProps) {
                   >
                     メニューを削除
                   </button>
+                  <div className="grid gap-4 border-t border-[#e0e7dc] pt-4 sm:col-span-3 sm:grid-cols-2">
+                    <p className="text-sm font-semibold text-[#456257] sm:col-span-2">
+                      練習条件・指導内容
+                    </p>
+                    <div>
+                      <label
+                        className="mb-2 block text-sm font-medium"
+                        htmlFor={`drill-participants-${field.id}`}
+                      >
+                        練習人数・構成
+                      </label>
+                      <input
+                        className="min-h-12 w-full rounded-xl border border-[#d6dfd4] bg-white px-4 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                        id={`drill-participants-${field.id}`}
+                        placeholder="例：4対2、12名"
+                        {...register(`drills.${index}.participants` as const)}
+                      />
+                    </div>
+                    <div>
+                      <label
+                        className="mb-2 block text-sm font-medium"
+                        htmlFor={`drill-court-size-${field.id}`}
+                      >
+                        コートサイズ
+                      </label>
+                      <input
+                        className="min-h-12 w-full rounded-xl border border-[#d6dfd4] bg-white px-4 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                        id={`drill-court-size-${field.id}`}
+                        placeholder="例：20m × 30m"
+                        {...register(`drills.${index}.courtSize` as const)}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label
+                        className="mb-2 block text-sm font-medium"
+                        htmlFor={`drill-equipment-${field.id}`}
+                      >
+                        使用用具
+                      </label>
+                      <input
+                        className="min-h-12 w-full rounded-xl border border-[#d6dfd4] bg-white px-4 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                        id={`drill-equipment-${field.id}`}
+                        placeholder="例：ボール、マーカー、ミニゴール"
+                        {...register(`drills.${index}.equipment` as const)}
+                      />
+                    </div>
+                    <div>
+                      <label
+                        className="mb-2 block text-sm font-medium"
+                        htmlFor={`drill-organization-${field.id}`}
+                      >
+                        オーガナイズ・準備
+                      </label>
+                      <textarea
+                        className="min-h-24 w-full rounded-xl border border-[#d6dfd4] bg-white px-4 py-3 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                        id={`drill-organization-${field.id}`}
+                        {...register(`drills.${index}.organization` as const)}
+                      />
+                    </div>
+                    <div>
+                      <label
+                        className="mb-2 block text-sm font-medium"
+                        htmlFor={`drill-content-${field.id}`}
+                      >
+                        練習内容・進行方法
+                      </label>
+                      <textarea
+                        className="min-h-24 w-full rounded-xl border border-[#d6dfd4] bg-white px-4 py-3 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                        id={`drill-content-${field.id}`}
+                        {...register(`drills.${index}.content` as const)}
+                      />
+                    </div>
+                    <div>
+                      <label
+                        className="mb-2 block text-sm font-medium"
+                        htmlFor={`drill-rules-${field.id}`}
+                      >
+                        ルール
+                      </label>
+                      <textarea
+                        className="min-h-24 w-full rounded-xl border border-[#d6dfd4] bg-white px-4 py-3 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                        id={`drill-rules-${field.id}`}
+                        {...register(`drills.${index}.rules` as const)}
+                      />
+                    </div>
+                    <div>
+                      <label
+                        className="mb-2 block text-sm font-medium"
+                        htmlFor={`drill-coaching-points-${field.id}`}
+                      >
+                        指導ポイント・留意点
+                      </label>
+                      <textarea
+                        className="min-h-24 w-full rounded-xl border border-[#d6dfd4] bg-white px-4 py-3 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                        id={`drill-coaching-points-${field.id}`}
+                        {...register(`drills.${index}.coachingPoints` as const)}
+                      />
+                    </div>
+                    <div>
+                      <label
+                        className="mb-2 block text-sm font-medium"
+                        htmlFor={`drill-progression-${field.id}`}
+                      >
+                        うまくいく場合の発展
+                      </label>
+                      <textarea
+                        className="min-h-24 w-full rounded-xl border border-[#d6dfd4] bg-white px-4 py-3 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                        id={`drill-progression-${field.id}`}
+                        {...register(`drills.${index}.progression` as const)}
+                      />
+                    </div>
+                    <div>
+                      <label
+                        className="mb-2 block text-sm font-medium"
+                        htmlFor={`drill-simplification-${field.id}`}
+                      >
+                        難しい場合の調整
+                      </label>
+                      <textarea
+                        className="min-h-24 w-full rounded-xl border border-[#d6dfd4] bg-white px-4 py-3 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                        id={`drill-simplification-${field.id}`}
+                        {...register(`drills.${index}.simplification` as const)}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label
+                        className="mb-2 block text-sm font-medium"
+                        htmlFor={`drill-diagram-notes-${field.id}`}
+                      >
+                        図解メモ（図に描く内容）
+                      </label>
+                      <textarea
+                        className="min-h-20 w-full rounded-xl border border-[#d6dfd4] bg-white px-4 py-3 outline-none focus:border-[#527c63] focus:ring-2 focus:ring-[#527c63]/20"
+                        id={`drill-diagram-notes-${field.id}`}
+                        placeholder="配置や動きなど、図解時のメモ"
+                        {...register(`drills.${index}.diagramNotes` as const)}
+                      />
+                    </div>
+                  </div>
                 </li>
               ))}
             </ol>

@@ -125,6 +125,12 @@ function PlanDashboard({
                 {' / '}
                 目標 {plan.targetMinutes} 分
               </p>
+              {plan.reviews.some((review) => review.status === 'open') && (
+                <p className="mt-2 text-sm font-semibold text-[#8a6518]">
+                  要確認のレビュー：
+                  {plan.reviews.filter((review) => review.status === 'open').length}件
+                </p>
+              )}
               <div className="mt-5 flex flex-wrap gap-2">
                 <button
                   className="min-h-12 rounded-xl bg-[#174b3c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103b30]"

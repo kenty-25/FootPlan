@@ -21,3 +21,78 @@ button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
+
+@page {
+  size: A4 portrait;
+  margin: 12mm 11mm 12mm 16mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    background: #fff !important;
+  }
+
+  body {
+    color: #111 !important;
+    font-size: 9pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .plan-preview {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .plan-sheet {
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .plan-section:not(.plan-training),
+  .drill-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .plan-training {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .drill-card {
+    border-color: #555 !important;
+  }
+
+  .drill-diagram-space {
+    min-height: 25mm !important;
+  }
+
+  .reflection-space {
+    min-height: 16mm !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  dt,
+  dd,
+  span {
+    color: #111 !important;
+  }
+}

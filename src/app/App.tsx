@@ -100,6 +100,19 @@ function App() {
     }
   }
 
+  function persistReviewUpdate(plan: Plan): boolean {
+    try {
+      const plans = savePlan(plan);
+      setStorage({ plans, error: null });
+      setActivePlan(plan);
+      setNotice('レビュー内容をこのブラウザーに保存しました。');
+      return true;
+    } catch (error) {
+      setStorage((current) => ({ ...current, error: errorMessage(error) }));
+      return false;
+    }
+  }
+
   function returnToDashboard() {
     setActivePlan(null);
     setNotice(null);
@@ -108,7 +121,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#f3f6f2] text-[#17352d]">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8 sm:py-7">
+      <header className="print-hidden mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8 sm:py-7">
         <div className="flex items-center gap-3">
           <img alt="" className="size-10 rounded-xl" src="/icon.svg" />
           <span className="text-xl font-bold tracking-tight">FootPlan</span>
@@ -155,7 +168,7 @@ function App() {
           )}
           {notice && (
             <p
-              className="mx-auto mt-4 w-full max-w-6xl px-5 text-sm font-medium text-[#315d3b] sm:px-8"
+              className="print-hidden mx-auto mt-4 w-full max-w-6xl px-5 text-sm font-medium text-[#315d3b] sm:px-8"
               role="status"
             >
               {notice}
@@ -190,6 +203,7 @@ function App() {
                 setEditorMode('edit');
                 setScreen('editor');
               }}
+              onPersistReview={persistReviewUpdate}
               plan={activePlan}
             />
           )}
